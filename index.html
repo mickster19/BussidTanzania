@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+  <title>MICKSTER VAULT – 1 Year Anniversary</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #FFD700;
+      --gold2: #FFA500;
+      --dark: #080810;
+      --green: #25D366;
+      --text: #e8e8f0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--dark);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      overflow: hidden;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .app {
+      height: 100dvh;
+      display: grid;
+      grid-template-rows: 52px 1fr auto;
+      overflow: hidden;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      background: rgba(8,8,16,0.95);
+      border-bottom: 1px solid rgba(255,215,0,0.12);
+    }
+    .logo {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--gold);
+      letter-spacing: 1px;
+    }
+    .logo em { color: #fff; font-style: normal; }
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255,45,85,0.12);
+      border: 1px solid rgba(255,45,85,0.3);
+      border-radius: 50px;
+      padding: 3px 10px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #FF2D55;
+    }
+    .live-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: #FF2D55;
+    }
+
+    /* SLIDESHOW */
+    .hero {
+      position: relative;
+      overflow: hidden;
+    }
+    .slides-wrap {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.7s ease-in-out;
+    }
+    .slide {
+      min-width: 100%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .slide.bg-1 { background: #0a0a1a; }
+    .slide.bg-2 { background: #1a0a00; }
+    .slide.bg-3 { background: #001a0a; }
+    .slide.bg-4 { background: #111000; }
+
+    .slide-placeholder {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -60%);
+      font-size: 80px;
+      opacity: 0.1;
+      user-select: none;
+      pointer-events: none;
+    }
+    .slide-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top,
+        rgba(8,8,16,1) 0%,
+        rgba(8,8,16,0.3) 55%,
+        rgba(8,8,16,0.05) 100%);
+    }
+    .slide-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 0 20px 18px;
+      width: 100%;
+    }
+    .anni-badge {
+      display: inline-block;
+      background: rgba(255,215,0,0.1);
+      border: 1px solid rgba(255,215,0,0.3);
+      border-radius: 50px;
+      padding: 4px 12px;
+      margin-bottom: 8px;
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: var(--gold);
+      font-weight: 700;
+    }
+    .slide-title {
+      font-size: clamp(36px, 11vw, 68px);
+      font-weight: 900;
+      line-height: 0.95;
+      color: #fff;
+      margin-bottom: 6px;
+      letter-spacing: -1px;
+    }
+    .slide-title .hl { color: var(--gold); }
+    .slide-sub {
+      font-size: 11px;
+      color: rgba(255,255,255,0.45);
+      font-weight: 700;
+      letter-spacing: 1.5px;
+    }
+
+    /* Arrows */
+    .arrow {
+      position: absolute;
+      top: 40%;
+      transform: translateY(-50%);
+      background: rgba(255,215,0,0.08);
+      border: 1px solid rgba(255,215,0,0.2);
+      color: var(--gold);
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+      cursor: pointer;
+      z-index: 10;
+    }
+    .arrow.prev { left: 12px; }
+    .arrow.next { right: 12px; }
+
+    /* Dots */
+    .dots {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 5px;
+      z-index: 10;
+    }
+    .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      cursor: pointer;
+    }
+    .dot.on { background: var(--gold); width: 18px; border-radius: 3px; }
+
+    /* BOTTOM STRIP */
+    .strip {
+      background: #0d0d1e;
+      border-top: 1px solid rgba(255,215,0,0.15);
+      padding: 14px 16px 22px;
+    }
+    .strip-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .game-name {
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1;
+      color: #fff;
+      letter-spacing: -0.5px;
+    }
+    .game-name span { color: var(--gold); }
+    .game-edition {
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: var(--gold);
+      opacity: 0.75;
+      margin-top: 3px;
+      font-weight: 700;
+    }
+    .strip-tags {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: flex-end;
+    }
+    .ptag {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.05);
+      color: rgba(255,255,255,0.4);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    /* Feat chips */
+    .feats {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .feats::-webkit-scrollbar { display: none; }
+    .feat-chip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.55);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Unlock button */
+    .unlock-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* Download row */
+    .download-row {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .download-row.show { display: flex; }
+    .success-note {
+      background: rgba(37,211,102,0.08);
+      border: 1px solid rgba(37,211,102,0.2);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: #25D366;
+      font-weight: 700;
+    }
+    .download-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--gold), var(--gold2));
+      color: #000;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* MODAL */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 500;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      background: #12121f;
+      border-radius: 24px 24px 0 0;
+      border-top: 2px solid rgba(255,215,0,0.2);
+      padding: 22px 20px 44px;
+      width: 100%;
+      max-width: 480px;
+    }
+    .modal-handle {
+      width: 34px; height: 4px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 2px;
+      margin: 0 auto 18px;
+    }
+    .modal-emoji { font-size: 42px; text-align: center; margin-bottom: 8px; }
+    .modal-title {
+      font-size: 28px;
+      font-weight: 900;
+      text-align: center;
+      margin-bottom: 4px;
+      letter-spacing: -0.5px;
+    }
+    .modal-title span { color: var(--gold); }
+    .modal-desc {
+      font-size: 12px;
+      color: rgba(255,255,255,0.45);
+      text-align: center;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+    .step-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 10px;
+      padding: 10px 12px;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+    .step-num {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: #000;
+      font-weight: 900;
+      font-size: 12px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-text { font-size: 12px; color: rgba(255,255,255,0.6); line-height: 1.5; font-weight: 600; }
+    .modal-wa-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #25D366, #128C7E);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .modal-confirm {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid rgba(37,211,102,0.4);
+      border-radius: 12px;
+      background: rgba(37,211,102,0.07);
+      color: #25D366;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 8px;
+      display: none;
+    }
+    .modal-confirm.show { display: block; }
+    .modal-cancel {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px;
+      background: transparent;
+      color: rgba(255,255,255,0.25);
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #1a1a2e;
+      border: 1px solid rgba(255,215,0,0.3);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 50px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 1000;
+      transition: transform 0.3s ease;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .checking-spinner {
+      width: 36px; height: 36px;
+      border: 3px solid rgba(255,215,0,0.15);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      margin: 0 auto;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<div class="app">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="logo">MICKSTER<em> VAULT</em></div>
+    <div class="live-badge"><div class="live-dot"></div>LIVE EVENT</div>
+  </div>
+
+  <!-- SLIDESHOW -->
+  <div class="hero">
+    <div class="slides-wrap" id="slidesWrap">
+
+      <!-- SLIDE 1 -->
+      <div class="slide bg-1" style="background-image:url('https://files.catbox.moe/96tl31.jpg');background-size:cover;background-position:center;">
+        <div class="slide-placeholder">🚌</div>
+        <div class="slide-overlay"></div>
+        <div class="slide-content">
+          <div class="anni-badge">🎉 1 YEAR ANNIVERSARY · JUNE 25</div>
+          <div class="slide-title">WE ARE<br><span class="hl">1 YEAR OLD</span></div>
+          <div class="slide-sub">MICKSTER VAULT · EST. JUNE 25, 2024</div>
+        </div>
+      </div>
+
+      <!-- SLIDE 2 -->
+      <div class="slide bg-2" style="background-image:url('https://files.catbox.moe/zq2ytj.jpg');background-size:cover;background-position:center;">
+        <div class="slide-placeholder">🇹🇿</div>
+        <div class="slide-overlay"></div>
+        <div class="slide-content">
+          <div class="anni-badge">🚌 EXCLUSIVE DROP</div>
+          <div class="slide-title">BUS SIMULATOR<br><span class="hl">INDONESIA</span></div>
+          <div class="slide-sub">TANZANIA EDITION · FULL GAME FREE</div>
+        </div>
+      </div>
+
+      <!-- SLIDE 3 -->
+      <div class="slide bg-3" style="background-image:url('https://files.catbox.moe/v7kyjt.jpg');background-size:cover;background-position:center;">
+        <div class="slide-placeholder">🎁</div>
+        <div class="slide-overlay"></div>
+        <div class="slide-content">
+          <div class="anni-badge">🎁 GIFT FOR OUR FANS</div>
+          <div class="slide-title">FREE<br><span class="hl">DOWNLOAD</span></div>
+          <div class="slide-sub">SHARE CHANNEL · GET GAME FREE</div>
+        </div>
+      </div>
+
+      <!-- SLIDE 4 -->
+      <div class="slide bg-4" style="background-image:url('https://files.catbox.moe/xv454z.jpg');background-size:cover;background-position:center;">
+        <div class="slide-placeholder">🔥</div>
+        <div class="slide-overlay"></div>
+        <div class="slide-content">
+          <div class="anni-badge">🔥 THANK YOU ALL</div>
+          <div class="slide-title">THANK<br><span class="hl">YOU</span></div>
+          <div class="slide-sub">FOR YOUR LOVE AND SUPPORT</div>
+        </div>
+      </div>
+
+    </div>
+
+    <button class="arrow prev" onclick="changeSlide(-1)">&#8592;</button>
+    <button class="arrow next" onclick="changeSlide(1)">&#8594;</button>
+    <div class="dots" id="dots"></div>
+  </div>
+
+  <!-- BOTTOM STRIP -->
+  <div class="strip">
+    <div class="strip-head">
+      <div>
+        <div class="game-name">BUS SIM <span>INDONESIA</span></div>
+        <div class="game-edition">🇹🇿 TANZANIA EDITION · ANNIVERSARY GIFT</div>
+      </div>
+      <div class="strip-tags">
+        <span class="ptag">ANDROID</span>
+        <span class="ptag">FREE</span>
+      </div>
+    </div>
+
+    <div class="feats">
+      <div class="feat-chip">🚌 TZ Buses</div>
+      <div class="feat-chip">🗺️ TZ Cities</div>
+      <div class="feat-chip">🎮 Full Game</div>
+      <div class="feat-chip">📲 Direct APK</div>
+    </div>
+
+    <button class="unlock-btn" id="unlockBtn" onclick="openModal()">
+      📲 SHARE CHANNEL · GET FREE GAME
+    </button>
+
+    <div class="download-row" id="downloadRow">
+      <div class="success-note">🎉 Congratulations! Your gift is unlocked!</div>
+      <!-- REPLACE href WITH YOUR DOWNLOAD LINK:
+           e.g. href="https://www.mediafire.com/file/xxx/bussid-tz.apk"
+           or   href="https://drive.google.com/uc?id=XXXX&export=download" -->
+      <a class="download-btn" href="https://mickster19.github.io/Maleo-tz/" target="_blank">
+        ⬇️ DOWNLOAD GAME NOW
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modal">
+  <div class="modal-box">
+    <div class="modal-handle"></div>
+    <div class="modal-emoji">🎁</div>
+    <div class="modal-title">UNLOCK YOUR <span>GIFT</span></div>
+    <div class="modal-desc">
+      Share our MICKSTER VAULT channel on WhatsApp, then come back to get your free download!
+    </div>
+    <div class="steps">
+      <div class="step-row">
+        <div class="step-num">1</div>
+        <div class="step-text">Tap <strong>"SHARE NOW"</strong> — WhatsApp opens with the message ready</div>
+      </div>
+      <div class="step-row">
+        <div class="step-num">2</div>
+        <div class="step-text">Share to at least <strong>4 groups</strong></div>
+      </div>
+      <div class="step-row">
+        <div class="step-num">3</div>
+        <div class="step-text">Come back — we will verify automatically and unlock your download</div>
+      </div>
+    </div>
+    <button class="modal-wa-btn" id="shareBtn" onclick="doShare()">📲 SHARE NOW</button>
+
+    <div id="checkingWrap" style="display:none;text-align:center;padding:14px 0 6px;">
+      <div class="checking-spinner"></div>
+      <div style="font-size:13px;color:rgba(255,255,255,0.5);font-weight:700;letter-spacing:1px;margin-top:10px;" id="checkingText">Verifying your share...</div>
+    </div>
+
+    <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  /* SLIDESHOW */
+  let cur = 0;
+  const wrap = document.getElementById('slidesWrap');
+  const total = document.querySelectorAll('.slide').length;
+  const dotsEl = document.getElementById('dots');
+  let timer;
+
+  for (let i = 0; i < total; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' on' : '');
+    d.onclick = () => { goTo(i); resetTimer(); };
+    dotsEl.appendChild(d);
+  }
+
+  function goTo(n) {
+    cur = (n + total) % total;
+    wrap.style.transform = `translateX(-${cur * 100}%)`;
+    document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('on', i === cur));
+  }
+  function changeSlide(dir) { goTo(cur + dir); resetTimer(); }
+  function resetTimer() {
+    clearInterval(timer);
+    timer = setInterval(() => goTo(cur + 1), 4500);
+  }
+  resetTimer();
+
+  /* MODAL */
+  let shared = false;
+  let countdownTimer = null;
+  let secondsLeft = 10;
+
+  function openModal() {
+    shared = false;
+    secondsLeft = 10;
+    clearInterval(countdownTimer);
+    document.getElementById('checkingWrap').style.display = 'none';
+    document.getElementById('shareBtn').style.display = 'flex';
+    document.getElementById('modal').classList.add('open');
+  }
+  function closeModal() {
+    document.getElementById('modal').classList.remove('open');
+  }
+
+  function doShare() {
+    const channel = 'https://whatsapp.com/channel/0029Vb6MUtB6hENv28MTkw35';
+    const msg = encodeURIComponent(
+      '🎉 *MICKSTER VAULT – 1 YEAR ANNIVERSARY!* 🎉\n\n' +
+      '🚌 Get *Bus Simulator Indonesia Tanzania Edition* FREE!\n\n' +
+      '✅ Full game – no payment\n✅ Tanzania roads & buses\n✅ Anniversary gift\n\n' +
+      '👉 Join channel to get your download:\n' + channel + '\n\n' +
+      '#MicksterVault #BusSimulator #Tanzania #FreeGame'
+    );
+    window.open('https://wa.me/?text=' + msg, '_blank');
+
+    shared = true;
+    secondsLeft = 10;
+
+    // Hide share button, show checking when user returns
+    document.getElementById('shareBtn').style.display = 'none';
+    document.getElementById('checkingWrap').style.display = 'block';
+    document.getElementById('checkingText').textContent = 'Waiting for you to share...';
+
+    clearInterval(countdownTimer);
+    countdownTimer = setInterval(() => {
+      secondsLeft--;
+      if (secondsLeft <= 0) {
+        clearInterval(countdownTimer);
+        unlockDownload();
+      }
+    }, 1000);
+  }
+
+  /* Auto-unlock when user comes back from WhatsApp */
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && shared && secondsLeft > 0) {
+      document.getElementById('checkingText').textContent = 'Verifying your share...';
+      secondsLeft = 0;
+      clearInterval(countdownTimer);
+      setTimeout(unlockDownload, 2500);
+    }
+  });
+
+  function unlockDownload() {
+    closeModal();
+    document.getElementById('unlockBtn').style.display = 'none';
+    document.getElementById('downloadRow').classList.add('show');
+    showToast('🎉 Download unlocked! Thank you!');
+    launchConfetti();
+  }
+
+  function confirmShare() {
+    if (!shared) { showToast('⚠️ Tap SHARE NOW first!'); return; }
+    secondsLeft = 0;
+    clearInterval(countdownTimer);
+    unlockDownload();
+  }
+
+  /* TOAST */
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  /* CONFETTI */
+  function launchConfetti() {
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const colors = ['#FFD700','#FFA500','#25D366','#FF2D55','#fff','#00C6FF'];
+    const particles = Array.from({length: 110}, () => ({
+      x: Math.random() * canvas.width,
+      y: -10,
+      r: Math.random() * 5 + 3,
+      d: Math.random() * 7 + 2,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      tilt: Math.random() * 10 - 10,
+      tiltSpeed: Math.random() * 0.1 + 0.05
+    }));
+    let frame = 0;
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        ctx.beginPath();
+        ctx.fillStyle = p.color;
+        ctx.ellipse(p.x, p.y, p.r, p.r * 0.4, p.tilt, 0, Math.PI * 2);
+        ctx.fill();
+        p.y += p.d;
+        p.tilt += p.tiltSpeed;
+        p.x += Math.sin(frame * 0.02 + p.d) * 1.5;
+        if (p.y > canvas.height) { p.y = -10; p.x = Math.random() * canvas.width; }
+      });
+      frame++;
+      if (frame < 200) requestAnimationFrame(draw);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    draw();
+  }
+
+  document.getElementById('modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+</script>
+</body>
+</html>
